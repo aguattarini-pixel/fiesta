@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { llamar, formatoNumero } from './supabase.js'
-import { RODILLOS_SORTEO } from './config.js'
+import { SORTEO_DURACION } from './config.js'
 import Rodillos from './Rodillos.jsx'
 import { iniciarAudio, tic, frenazo, fanfarria } from './sonidos.js'
 
@@ -120,6 +120,7 @@ function Tablero({ lista, setLista, clave, sinConexion, setSinConexion, recargar
   const [mostrarGanador, setMostrarGanador] = useState(false)
   const [girando, setGirando] = useState(false)
   const [confeti, setConfeti] = useState(0)
+  const [tiempos, setTiempos] = useState({ paradas: [4000, 7000, 10000], vueltas: [4, 7, 10] })
 
   // Mientras llega gente a la fiesta, la lista se actualiza sola cada 30 segundos
   const girandoRef = useRef(false)
@@ -159,6 +160,13 @@ function Tablero({ lista, setLista, clave, sinConexion, setSinConexion, recargar
   const sortear = useCallback(() => {
     if (girando || !disponibles.length) return
     iniciarAudio()
+    // Duración al azar entre el mínimo y el máximo; los rodillos frenan al 40 %, 70 % y 100 % del total
+    const total = SORTEO_DURACION.minimo + Math.random() * (SORTEO_DURACION.maximo - SORTEO_DURACION.minimo)
+    const partes = [0.4, 0.7, 1]
+    setTiempos({
+      paradas: partes.map((p) => Math.round(total * p)),
+      vueltas: partes.map((p) => Math.max(3, Math.round((total / 1000) * p))),
+    })
     const elegido = disponibles[Math.floor(Math.random() * disponibles.length)]
     setActual(elegido)
     setMostrarGanador(false)
@@ -216,8 +224,8 @@ function Tablero({ lista, setLista, clave, sinConexion, setSinConexion, recargar
         <Rodillos
           numero={numero}
           giro={giro}
-          paradas={RODILLOS_SORTEO.paradas}
-          vueltas={RODILLOS_SORTEO.vueltas}
+          paradas={tiempos.paradas}
+          vueltas={tiempos.vueltas}
           alTerminar={terminar}
           alFrenar={frenazo}
           alTic={tic}
