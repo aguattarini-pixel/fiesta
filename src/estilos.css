@@ -235,3 +235,23 @@ hr { border: none; border-top: 1px solid var(--blanco); margin: 0 0 8px; }
 .resumen-comidas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 420px; margin-bottom: 12px; }
 .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .filtros select.campo { width: auto; min-width: 200px; height: 42px; font-size: 14px; }
+/* ---------- Confirmación sin sorteo ---------- */
+.confirmacion { padding-top: 8px; }
+.tilde { width: 96px; height: 96px; margin: 18px auto 10px; border-radius: 50%; border: 2px solid var(--dorado); color: var(--dorado); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(233, 196, 106, 0.25); }
+.tilde svg { width: 60px; height: 60px; }
+.confirmacion-titulo { font-family: var(--serif); font-size: 34px; line-height: 1.15; margin: 12px 0 6px; color: var(--dorado); }
+.confirmacion-nombre { font-size: 18px; margin: 0 0 14px; }
+.datos-evento { margin: 22px 0 18px; padding: 16px; border: 1px solid var(--dorado-oscuro); border-radius: 12px; }
+.datos-evento .fecha { margin-top: 0; }
+
+/* ---------- Configuración del evento ---------- */
+.interruptor { display: flex; align-items: flex-start; gap: 14px; text-align: left; background: #0d0d0d; border: 1px solid #2a2a2a; border-radius: 12px; padding: 14px; color: var(--blanco); cursor: pointer; width: 100%; }
+.interruptor.activo { border-color: var(--dorado); }
+.interruptor-texto { display: flex; flex-direction: column; gap: 4px; }
+.interruptor-pista { flex-shrink: 0; width: 46px; height: 26px; border-radius: 999px; background: #333; position: relative; transition: background 0.2s; margin-top: 2px; }
+.interruptor.activo .interruptor-pista { background: var(--dorado); }
+.interruptor-bola { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.interruptor.activo .interruptor-bola { transform: translateX(20px); }
+.grilla-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 14px; margin-top: 8px; }
+.grilla-config label { display: block; }
+.grilla-config input[type="datetime-local"] { color-scheme: dark; }
