@@ -353,6 +353,15 @@ export default function Formulario() {
 
 // Mensaje de asistencia confirmada (cuando el evento no tiene sorteo)
 function Confirmacion({ resultado, cfg }) {
+  const [descargando, setDescargando] = useState(false)
+  async function descargar() {
+    setDescargando(true)
+    try {
+      await descargarInvitacion(null)
+    } finally {
+      setDescargando(false)
+    }
+  }
   return (
     <div className="centro confirmacion">
       <motion.div
@@ -387,7 +396,10 @@ function Confirmacion({ resultado, cfg }) {
           <p className="lugar">{cfg.lugar}</p>
           <p className="texto-suave chico">{cfg.direccion}</p>
         </div>
-        <p className="texto-suave chico">Podés cerrar esta página. ¡Nos vemos!</p>
+        <button className="boton secundario" onClick={descargar} disabled={descargando}>
+          {descargando ? 'PREPARANDO…' : 'DESCARGAR MI INVITACIÓN'}
+        </button>
+        <p className="texto-suave chico" style={{ marginTop: 14 }}>¡Nos vemos!</p>
       </motion.div>
     </div>
   )
