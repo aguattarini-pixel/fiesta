@@ -12,11 +12,12 @@ export async function crearInvitacion(numero) {
     const i = new Image()
     i.onload = () => ok(i)
     i.onerror = mal
-    i.src = '/flyer.png?v=2'
+    i.src = '/flyer.png?v=3'
   })
 
   const W = img.width
-  const franja = Math.round(W * 0.3)
+  const conNumero = numero !== null && numero !== undefined && numero !== ''
+  const franja = conNumero ? Math.round(W * 0.3) : 0
   const H = img.height + franja
 
   try {
@@ -35,6 +36,9 @@ export async function crearInvitacion(numero) {
 
   // Flyer arriba
   ctx.drawImage(img, 0, 0)
+
+  // Sin sorteo: se descarga el flyer tal cual
+  if (!conNumero) return new Promise((ok) => c.toBlob(ok, 'image/png'))
 
   // Franja de abajo
   const y0 = img.height
@@ -70,7 +74,7 @@ export async function descargarInvitacion(numero) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `invitacion-fiesta-${formatoNumero(numero)}.png`
+  a.download = numero ? `invitacion-${formatoNumero(numero)}.png` : 'invitacion.png'
   document.body.appendChild(a)
   a.click()
   a.remove()
