@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { llamar, formatoNumero } from './supabase.js'
+import { llamar, formatoNumero, leerConfig } from './supabase.js'
 import { SORTEO_DURACION } from './config.js'
 import Rodillos from './Rodillos.jsx'
 import { iniciarAudio, tic, frenazo, fanfarria } from './sonidos.js'
@@ -32,6 +32,11 @@ export default function Sorteo() {
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
   const [sinConexion, setSinConexion] = useState(false)
+  const [cfg, setCfg] = useState(null)
+
+  useEffect(() => {
+    leerConfig().then(setCfg)
+  }, [])
 
   const cargar = useCallback(async (c) => {
     setCargando(true)
@@ -68,6 +73,19 @@ export default function Sorteo() {
     if (clave) cargar(clave)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  if (cfg && cfg.sorteo_activo === 'no') {
+    return (
+      <main className="pagina">
+        <div className="tarjeta login">
+          <h1 className="titulo">SORTEO</h1>
+          <hr />
+          <p className="texto-grande">El sorteo está desactivado para este evento.</p>
+          <p className="texto-suave">Se activa desde el panel, en “Configuración del evento”.</p>
+        </div>
+      </main>
+    )
+  }
 
   if (!lista) {
     return (
@@ -109,11 +127,12 @@ export default function Sorteo() {
       setSinConexion={setSinConexion}
       recargar={() => cargar(clave)}
       cargando={cargando}
+      titulo={cfg?.titulo || 'FIESTA'}
     />
   )
 }
 
-function Tablero({ lista, setLista, clave, sinConexion, setSinConexion, recargar, cargando }) {
+function Tablero({ lista, setLista, clave, sinConexion, setSinConexion, recargar, cargando, titulo }) {
   const [giro, setGiro] = useState(0)
   const [numero, setNumero] = useState('000')
   const [actual, setActual] = useState(null) // participante sorteado
@@ -218,7 +237,7 @@ function Tablero({ lista, setLista, clave, sinConexion, setSinConexion, recargar
       </div>
 
       <div className="sorteo-centro">
-        <h1 className="titulo grande">FIESTA</h1>
+        <h1 className="titulo grande">{titulo}</h1>
         <p className="subtitulo">SORTEO DE FIN DE AÑO</p>
 
         <Rodillos
