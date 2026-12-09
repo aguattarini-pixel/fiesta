@@ -46,11 +46,11 @@ function Opciones({ opciones, valor, onChange }) {
   )
 }
 
-function Encabezado() {
+function Encabezado({ cfg }) {
   return (
     <header className="encabezado">
-      <h1 className="titulo">FIESTA</h1>
-      <p className="subtitulo">DE FIN DE AÑO</p>
+      <h1 className="titulo">{cfg.titulo || 'FIESTA'}</h1>
+      <p className="subtitulo">{cfg.subtitulo || ''}</p>
       <hr />
     </header>
   )
@@ -147,17 +147,22 @@ export default function Formulario() {
     return () => clearInterval(t)
   }, [])
   const cerrada = cfg.inscripcion_abierta !== 'si' || (cierre && ahora > cierre)
+  const sorteoOn = cfg.sorteo_activo !== 'no'
+  const asistenciaOn = cfg.asistencia_activa !== 'no'
+  const conNumero = (emp) => sorteoOn && emp?.numero
 
   return (
     <main className="pagina">
       <div className="tarjeta">
-        <Encabezado />
+        <Encabezado cfg={cfg} />
         <AnimatePresence mode="wait">
           {cerrada && paso === 'form' ? (
             <motion.div key="cerrada" {...aparecer} className="centro">
               <p className="texto-grande">La inscripción está cerrada.</p>
               {cierre && <p className="texto-suave">Cerró el {textoCierre(cierre)}.</p>}
-              <p className="texto-suave chico espacio">Si ya te anotaste, ingresá tu DNI para ver tu número.</p>
+              <p className="texto-suave chico espacio">
+                Si ya te anotaste, ingresá tu DNI para ver tu {sorteoOn ? 'número' : 'confirmación'}.
+              </p>
               <input
                 className="campo"
                 inputMode="numeric"
@@ -171,7 +176,8 @@ export default function Formulario() {
                 {buscando && <span className="texto-suave">Buscando…</span>}
                 {!buscando && empleado?.encontrado && !(empleado.ya_inscripto && empleado.asiste) && (
                   <span className="texto-suave">
-                    {empleado.nombre}: no tenés número asignado. Si venís a la fiesta, registrate en recepción al llegar.
+                    {empleado.nombre}: no tenés {sorteoOn ? 'número asignado' : 'la asistencia confirmada'}.
+                    {asistenciaOn ? ' Si venís, registrate en recepción al llegar.' : ' Consultá con RRHH.'}
                   </span>
                 )}
                 {!buscando && empleado && !empleado.encontrado && (
@@ -180,9 +186,13 @@ export default function Formulario() {
               </div>
               {empleado?.ya_inscripto && empleado.asiste && (
                 <div className="ya-inscripto">
-                  <p>{empleado.nombre}, tu número es <b>{formatoNumero(empleado.numero)}</b>.</p>
+                  {conNumero(empleado) ? (
+                    <p>{empleado.nombre}, tu número es <b>{formatoNumero(empleado.numero)}</b>.</p>
+                  ) : (
+                    <p>{empleado.nombre}, tu asistencia está confirmada.</p>
+                  )}
                   <button type="button" className="boton secundario" onClick={verMiNumero}>
-                    VER MI NÚMERO
+                    {conNumero(empleado) ? 'VER MI NÚMERO' : 'VER MI CONFIRMACIÓN'}
                   </button>
                 </div>
               )}
@@ -217,9 +227,13 @@ export default function Formulario() {
 
               {empleado?.ya_inscripto && empleado.asiste && (
                 <div className="ya-inscripto">
-                  <p>Ya estás inscripto/a con el número <b>{formatoNumero(empleado.numero)}</b>.</p>
+                  {conNumero(empleado) ? (
+                    <p>Ya estás inscripto/a con el número <b>{formatoNumero(empleado.numero)}</b>.</p>
+                  ) : (
+                    <p>Ya confirmaste tu asistencia. ¡Te esperamos!</p>
+                  )}
                   <button type="button" className="boton secundario" onClick={verMiNumero}>
-                    VER MI NÚMERO
+                    {conNumero(empleado) ? 'VER MI NÚMERO' : 'VER MI CONFIRMACIÓN'}
                   </button>
                 </div>
               )}
@@ -314,7 +328,11 @@ export default function Formulario() {
             </motion.form>
           ) : paso === 'resultado' ? (
             <motion.div key="resultado" {...aparecer}>
-              <Resultado resultado={resultado} cfg={cfg} />
+              {sorteoOn && resultado?.numero ? (
+                <Resultado resultado={resultado} cfg={cfg} asistenciaOn={asistenciaOn} />
+              ) : (
+                <Confirmacion resultado={resultado} cfg={cfg} />
+              )}
             </motion.div>
           ) : (
             <motion.div key="no" {...aparecer} className="centro">
@@ -333,7 +351,49 @@ export default function Formulario() {
   )
 }
 
-function Resultado({ resultado, cfg }) {
+// Mensaje de asistencia confirmada (cuando el evento no tiene sorteo)
+function Confirmacion({ resultado, cfg }) {
+  return (
+    <div className="centro confirmacion">
+      <motion.div
+        className="tilde"
+        initial={{ scale: 0, rotate: -30 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: 'spring', stiffness: 180, damping: 12, delay: 0.15 }}
+      >
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <motion.path
+            d="M14 27 l8 8 l16 -18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.5, delay: 0.45 }}
+          />
+        </svg>
+      </motion.div>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+        <p className="confirmacion-titulo">¡Tu asistencia está confirmada!</p>
+        <p className="confirmacion-nombre">{resultado?.nombre}</p>
+        <p className="texto-suave">
+          Nos alegra mucho que nos acompañes. Te esperamos para celebrar juntos todo lo vivido este año y brindar
+          por lo que viene.
+        </p>
+        <div className="datos-evento">
+          <p className="fecha">{cfg.fecha} · {cfg.hora}</p>
+          <p className="lugar">{cfg.lugar}</p>
+          <p className="texto-suave chico">{cfg.direccion}</p>
+        </div>
+        <p className="texto-suave chico">Podés cerrar esta página. ¡Nos vemos!</p>
+      </motion.div>
+    </div>
+  )
+}
+
+function Resultado({ resultado, cfg, asistenciaOn }) {
   const [giro, setGiro] = useState(0)
   const [listo, setListo] = useState(resultado.yaInscripto)
   const [descargando, setDescargando] = useState(false)
@@ -371,7 +431,9 @@ function Resultado({ resultado, cfg }) {
         {listo && (
           <motion.div key="info" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <p className="texto-suave chico">
-              Guardá este número. Para participar del sorteo, al llegar a la fiesta registrá tu asistencia con tu DNI en recepción.
+              {asistenciaOn
+                ? 'Guardá este número. Para participar del sorteo, al llegar registrá tu asistencia con tu DNI en recepción.'
+                : 'Guardá este número: lo vas a necesitar en el sorteo.'}
             </p>
             <p className="fecha">{cfg.fecha} · {cfg.hora}</p>
             <p className="lugar">{cfg.lugar}</p>
