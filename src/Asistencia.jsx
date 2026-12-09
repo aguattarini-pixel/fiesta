@@ -1,19 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { llamar, formatoNumero, soloDigitos } from './supabase.js'
+import { llamar, formatoNumero, soloDigitos, leerConfig } from './supabase.js'
 import Acceso from './Acceso.jsx'
 
 const VOLVER_EN = 7000 // ms que se muestra la bienvenida antes de volver al teclado
 
 export default function Asistencia() {
+  const [cfg, setCfg] = useState(null)
+  useEffect(() => {
+    leerConfig().then(setCfg)
+  }, [])
+  if (cfg && cfg.asistencia_activa === 'no') {
+    return (
+      <main className="pagina">
+        <div className="tarjeta login">
+          <h1 className="titulo">RECEPCIÓN</h1>
+          <hr />
+          <p className="texto-grande">El control de asistencia está desactivado para este evento.</p>
+          <p className="texto-suave">Se activa desde el panel, en “Configuración del evento”.</p>
+        </div>
+      </main>
+    )
+  }
   return (
     <Acceso tipo="asistencia" titulo="RECEPCIÓN" subtitulo="CONTROL DE ASISTENCIA">
-      {({ clave, salir }) => <Recepcion clave={clave} salir={salir} />}
+      {({ clave, salir }) => <Recepcion clave={clave} salir={salir} titulo={cfg?.titulo || 'FIESTA'} />}
     </Acceso>
   )
 }
 
-function Recepcion({ clave, salir }) {
+function Recepcion({ clave, salir, titulo }) {
   const [dni, setDni] = useState('')
   const [estado, setEstado] = useState('teclado') // teclado | buscando | resultado
   const [res, setRes] = useState(null)
@@ -89,7 +105,7 @@ function Recepcion({ clave, salir }) {
     <main className="recepcion">
       <button className="boton-mini salir" onClick={salir}>Salir</button>
       <header className="encabezado">
-        <h1 className="titulo grande">FIESTA</h1>
+        <h1 className="titulo grande">{titulo}</h1>
         <p className="subtitulo">¡BIENVENIDOS!</p>
       </header>
 
